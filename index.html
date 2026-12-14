@@ -3,375 +3,782 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Alarm Yoan</title>
+<title>Alarm Yoan — Smart Wake System</title>
 <style>
 :root{
-  --bg:#f4f8ff;
-  --surface:#ffffff;
-  --surface-2:#eef5ff;
-  --border:#d5e4ff;
-  --text:#0b1736;
-  --muted:#5a6e94;
-  --blue:#0066ff;
-  --blue-glow:#0084ff;
-  --blue-soft:rgba(0,102,255,0.10);
-  --ok:#00b86b;
-  --warn:#ff9500;
-  --danger:#ff2d55;
-  --shadow:0 10px 30px rgba(0,102,255,0.08);
+  --bg-grad: linear-gradient(135deg, #f0f4ff 0%, #e6eeff 45%, #f5f3ff 100%);
+  --surface: rgba(255, 255, 255, 0.92);
+  --surface-solid: #ffffff;
+  --surface-soft: #f4f7fe;
+  --border: #dde5f7;
+  --text: #0f172a;
+  --muted: #64748b;
+  --primary: #4f46e5;
+  --primary-2: #0ea5e9;
+  --primary-grad: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+  --primary-soft: rgba(79, 70, 229, 0.10);
+  --ok: #10b981;
+  --ok-soft: rgba(16, 185, 129, 0.12);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.14);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.12);
+  --shadow: 0 12px 32px -8px rgba(30, 41, 59, 0.08);
+  --shadow-lg: 0 20px 45px -12px rgba(79, 70, 229, 0.22);
 }
+
+body.dark{
+  --bg-grad: linear-gradient(135deg, #090d16 0%, #0f172a 50%, #16132b 100%);
+  --surface: rgba(23, 32, 51, 0.90);
+  --surface-solid: #172033;
+  --surface-soft: #1e293b;
+  --border: #2d3b55;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --primary: #6366f1;
+  --primary-2: #38bdf8;
+  --primary-soft: rgba(99, 102, 241, 0.18);
+  --shadow: 0 14px 34px -8px rgba(0, 0, 0, 0.45);
+}
+
 *{box-sizing:border-box}
 body{
   margin:0;
-  padding:20px 14px 60px;
-  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  background:radial-gradient(circle at top right,#e0edff 0%,var(--bg) 48%,#ffffff 100%);
+  padding:20px 14px 70px;
+  font-family:'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background:var(--bg-grad);
   color:var(--text);
   min-height:100vh;
+  transition:background .25s ease, color .25s ease;
 }
-.wrap{max-width:860px;margin:0 auto}
-.top,.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.top{justify-content:space-between;margin-bottom:16px}
-.brand{display:flex;align-items:center;gap:12px}
+.wrap{max-width:900px;margin:0 auto}
+
+/* Header & Top Bar */
+.top{
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+  justify-content:space-between;margin-bottom:18px;
+}
+.brand{display:flex;align-items:center;gap:13px}
 .logo{
-  width:46px;height:46px;border-radius:14px;
-  background:linear-gradient(135deg,#0084ff,#0052cc);
-  box-shadow:0 6px 18px rgba(0,102,255,0.35);
+  width:50px;height:50px;border-radius:16px;
+  background:var(--primary-grad);
+  box-shadow:0 8px 20px rgba(79,70,229,0.35);
   display:grid;place-items:center;
-  font-weight:900;color:#ffffff;font-size:1.15rem;letter-spacing:.5px;
+  font-weight:900;color:#fff;font-size:1.2rem;letter-spacing:.5px;
 }
-h1{margin:0;font-size:1.5rem;font-weight:800;color:var(--text)}
-h2{margin:0 0 12px;font-size:1.08rem;font-weight:700;color:var(--text)}
-h3{margin:0;font-size:.96rem;font-weight:700;color:var(--text)}
-.m{color:var(--muted);font-size:.84rem;margin:0}
+h1{margin:0;font-size:1.45rem;font-weight:800;letter-spacing:-0.02em}
+h2{margin:0 0 14px;font-size:1.08rem;font-weight:700;display:flex;align-items:center;gap:8px}
+h3{margin:0;font-size:.95rem;font-weight:700}
+.m{color:var(--muted);font-size:.83rem;margin:0}
+
+.top-right{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .clk{
   background:var(--surface);
+  backdrop-filter:blur(10px);
   border:1px solid var(--border);
   box-shadow:var(--shadow);
-  border-radius:14px;
-  padding:10px 16px;
+  border-radius:16px;
+  padding:9px 16px;
   text-align:right;
 }
 .clk b{
-  font-size:1.35rem;font-weight:800;
-  color:var(--blue);
+  font-size:1.45rem;font-weight:800;
+  background:var(--primary-grad);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
   font-variant-numeric:tabular-nums;
-  display:block;
+  display:block;line-height:1.15;
 }
-.card{
+
+/* Next Alarm Banner */
+.next-banner{
   background:var(--surface);
   border:1px solid var(--border);
+  border-left:4px solid var(--primary);
+  border-radius:14px;
+  padding:11px 16px;
+  margin-bottom:14px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
   box-shadow:var(--shadow);
-  border-radius:18px;
-  padding:18px;
-  margin-top:14px;
+  font-size:.88rem;
+}
+
+/* Cards */
+.card{
+  background:var(--surface);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+  border-radius:20px;
+  padding:20px;
+  margin-top:16px;
 }
 .sub{
-  background:var(--surface-2);
+  background:var(--surface-soft);
   border:1px solid var(--border);
-  border-radius:14px;
-  padding:14px;
+  border-radius:15px;
+  padding:15px;
   margin-top:12px;
 }
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
-label.f{display:flex;flex-direction:column;gap:6px;font-size:.82rem;font-weight:600;color:#273b63}
+
+/* Practical Digital Time Picker */
+.time-builder{
+  background:var(--surface-soft);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:16px;
+  margin-bottom:16px;
+  display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;
+}
+.roller-group{display:flex;align-items:center;gap:10px;margin:0 auto}
+.roller{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  background:var(--surface-solid);
+  border:1px solid var(--border);
+  border-radius:14px;padding:8px 10px;min-width:86px;
+  box-shadow:0 4px 12px rgba(15,23,42,0.04);
+}
+.roller button{
+  width:100%;padding:5px 0;font-size:.85rem;border-radius:8px;
+  background:var(--primary-soft);color:var(--primary);box-shadow:none;
+}
+.roller button:hover{background:var(--primary);color:#fff}
+.roller input{
+  width:64px;text-align:center;font-size:1.75rem;font-weight:800;
+  border:none;background:transparent;padding:2px 0;color:var(--text);
+  font-variant-numeric:tabular-nums;
+}
+.roller input:focus{box-shadow:none;outline:none}
+.roller span{font-size:.7rem;font-weight:700;text-transform:uppercase;color:var(--muted);letter-spacing:.05em}
+.colon{font-size:1.8rem;font-weight:900;color:var(--primary);padding-bottom:12px}
+
+.presets{display:flex;flex-wrap:wrap;gap:7px;flex:1;min-width:220px;justify-content:center}
+.chip{
+  padding:7px 11px;font-size:.79rem;font-weight:700;border-radius:10px;
+  background:var(--surface-solid);color:var(--text);
+  border:1px solid var(--border);box-shadow:none;
+}
+.chip:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+
+/* Forms & Buttons */
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:.82rem;font-weight:600;color:var(--muted)}
 input,select,button,textarea{
-  font-family:inherit;font-size:.92rem;
-  padding:10px 13px;border-radius:11px;
-  border:1px solid #c4d9ff;
-  background:#ffffff;color:var(--text);
-  transition:border-color .15s,box-shadow .15s,transform .08s,background .15s;
+  font-family:inherit;font-size:.9rem;
+  padding:10px 13px;border-radius:12px;
+  border:1px solid var(--border);
+  background:var(--surface-solid);color:var(--text);
+  transition:all .16s ease;
 }
 input:focus,select:focus,textarea:focus{
   outline:none;
-  border-color:var(--blue);
-  box-shadow:0 0 0 3px rgba(0,102,255,0.16);
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px var(--primary-soft);
 }
-textarea{width:100%;min-height:70px;resize:vertical}
+textarea{width:100%;min-height:74px;resize:vertical}
+
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 button{
   cursor:pointer;border:none;
-  background:linear-gradient(135deg,#0084ff,#0066ff);
-  color:#ffffff;font-weight:700;
-  box-shadow:0 4px 14px rgba(0,102,255,0.28);
+  background:var(--primary-grad);
+  color:#fff;font-weight:700;
+  box-shadow:0 5px 15px rgba(79,70,229,0.26);
 }
-button:hover:not(:disabled){
-  background:linear-gradient(135deg,#1a91ff,#005ce6);
-  box-shadow:0 6px 18px rgba(0,102,255,0.36);
-}
+button:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
 button:active:not(:disabled){transform:scale(.98)}
 button.sec{
-  background:#ffffff;color:var(--blue);
-  border:1px solid #b8d2ff;
-  box-shadow:none;
+  background:var(--surface-solid);color:var(--primary);
+  border:1px solid var(--border);box-shadow:none;
 }
-button.sec:hover:not(:disabled){background:#eef5ff}
-button.ok{
-  background:linear-gradient(135deg,#00c875,#00a660);
-  color:#ffffff;
-  box-shadow:0 4px 14px rgba(0,184,107,0.28);
-}
-button.w{
-  background:linear-gradient(135deg,#ffaa00,#ff8800);
-  color:#ffffff;
-  box-shadow:0 4px 14px rgba(255,149,0,0.28);
-}
-button.b{
-  background:linear-gradient(135deg,#ff4769,#e61e43);
-  color:#ffffff;
-  box-shadow:0 4px 14px rgba(255,45,85,0.25);
-}
-button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
-.days{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+button.sec:hover:not(:disabled){background:var(--primary-soft);border-color:var(--primary)}
+button.ok{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 5px 15px rgba(16,185,129,0.28)}
+button.w{background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 5px 15px rgba(245,158,11,0.28)}
+button.b{background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 5px 15px rgba(239,68,68,0.26)}
+button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* Days & Missions */
+.days{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px;align-items:center}
 .db{
-  padding:6px 11px;font-size:.8rem;
-  background:#ffffff;color:var(--muted);
-  border:1px solid #c4d9ff;box-shadow:none;
+  padding:7px 12px;font-size:.8rem;border-radius:10px;
+  background:var(--surface-solid);color:var(--muted);
+  border:1px solid var(--border);box-shadow:none;
 }
 .db.on{
-  background:var(--blue);color:#ffffff;
-  border-color:var(--blue);
-  box-shadow:0 3px 10px rgba(0,102,255,0.25);
+  background:var(--primary);color:#fff;border-color:var(--primary);
+  box-shadow:0 4px 12px rgba(79,70,229,0.28);
 }
-.chk{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:.9rem;font-weight:600}
-.chk label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
-.chk input[type="checkbox"]{width:16px;height:16px;accent-color:var(--blue);padding:0}
+.chk{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.m-pill{
+  display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+  padding:8px 13px;border-radius:12px;font-size:.86rem;font-weight:600;
+  background:var(--surface-soft);border:1px solid var(--border);
+  user-select:none;transition:all .15s;
+}
+.m-pill:has(input:checked){
+  background:var(--primary-soft);border-color:var(--primary);color:var(--primary);
+}
+.m-pill input{width:16px;height:16px;accent-color:var(--primary);margin:0}
+
+/* Alarm List Items */
 .aitem{
-  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
-  background:var(--surface-2);border:1px solid var(--border);
-  border-radius:14px;padding:13px 14px;margin-top:10px;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  background:var(--surface-soft);border:1px solid var(--border);
+  border-radius:16px;padding:14px 16px;margin-top:10px;
+  transition:border-color .2s;
 }
-.atime{font-size:1.35rem;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}
+.aitem.off{opacity:.65}
+.atime{font-size:1.5rem;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums}
 .tag{
   display:inline-block;padding:4px 10px;border-radius:999px;
-  font-size:.75rem;font-weight:700;
-  background:var(--blue-soft);color:var(--blue);
-  border:1px solid rgba(0,102,255,0.22);
+  font-size:.74rem;font-weight:700;
+  background:var(--primary-soft);color:var(--primary);
 }
-.tag.ok{background:rgba(0,184,107,0.12);color:#008f53;border-color:rgba(0,184,107,0.35)}
-.tag.b{background:rgba(255,45,85,0.12);color:#d91b42;border-color:rgba(255,45,85,0.35)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.b{background:var(--danger-soft);color:var(--danger)}
+.tag.w{background:var(--warn-soft);color:var(--warn)}
+
+/* Ringing Card */
+.ring-card{
+  border:2px solid var(--primary);
+  box-shadow:var(--shadow-lg);
+  animation:pulseBorder 2s infinite;
+}
+@keyframes pulseBorder{
+  0%,100%{border-color:var(--primary)}
+  50%{border-color:var(--primary-2)}
+}
 video,canvas,img.snap{
-  width:100%;max-height:250px;object-fit:cover;
-  border-radius:12px;background:#0a152e;margin-top:10px;
+  width:100%;max-height:260px;object-fit:cover;
+  border-radius:14px;background:#090d16;margin-top:10px;
   border:1px solid var(--border);
 }
-.bar{
-  width:100%;height:12px;background:#dceaff;
-  border-radius:999px;overflow:hidden;margin-top:10px;
-}
-.fill{
-  height:100%;width:0%;
-  background:linear-gradient(90deg,#0084ff,#00c875);
-  transition:width .18s ease;
-}
-.logs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:10px}
+.bar{width:100%;height:12px;background:var(--border);border-radius:999px;overflow:hidden;margin-top:10px}
+.fill{height:100%;width:0%;background:linear-gradient(90deg,var(--primary),var(--ok));transition:width .18s ease}
+
+/* Logs */
+.logs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:10px}
 .lcard{
-  background:var(--surface-2);border:1px solid var(--border);
-  border-radius:12px;padding:9px;font-size:.78rem;
+  background:var(--surface-soft);border:1px solid var(--border);
+  border-radius:14px;padding:10px;font-size:.79rem;
 }
-.lcard img{
-  width:100%;height:88px;object-fit:cover;
-  border-radius:8px;margin-bottom:6px;display:block;
+.lcard img{width:100%;height:90px;object-fit:cover;border-radius:9px;margin-bottom:7px;display:block}
+.lcard-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px}
+.lcard-grid img{height:70px;margin-bottom:0}
+
+/* Toast & Shake */
+.toast{
+  position:fixed;bottom:20px;right:20px;z-index:999;
+  background:#0f172a;color:#fff;padding:11px 16px;border-radius:12px;
+  font-size:.86rem;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,0.25);
+  opacity:0;transform:translateY(12px);pointer-events:none;transition:all .22s ease;
 }
-.lcard-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px}
-.lcard-grid img{height:68px;margin-bottom:0}
+.toast.show{opacity:1;transform:translateY(0)}
+@keyframes shakeX{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-6px)}
+  75%{transform:translateX(6px)}
+}
+.shake-err{animation:shakeX .28s ease;border-color:var(--danger)!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header class="top">
-  <div class="brand">
-    <div class="logo">AY</div>
-    <div>
-      <h1>Alarm Yoan</h1>
+  <header class="top">
+    <div class="brand">
+      <div class="logo">AY</div>
+      <div>
+        <h1>Alarm Yoan</h1>
+        <p class="m">Smart Mission Wake-Up System</p>
+      </div>
     </div>
-  </div>
-  <div class="row" style="margin-top:0">
-    <button id="audioReadyBtn" class="sec" type="button">Audio Siap</button>
-    <div class="clk"><b id="clk">--:--:--</b><span id="dt" class="m"></span></div>
-  </div>
-</header>
-
-<section class="card">
-  <h2>Jadwal Baru</h2>
-  <div class="g">
-    <label class="f">Jam<input type="time" id="inTime" value="06:00"/></label>
-    <label class="f">Label<input type="text" id="inLabel" value="Alarm Yoan"/></label>
-    <label class="f">Nada
-      <select id="inTone">
-        <option value="dual">Sirine Ganda</option>
-        <option value="pulse">Denyut Cepat</option>
-        <option value="chime">Nada Naik</option>
-      </select>
-    </label>
-    <label class="f">Audio Kustom<input type="file" id="inAudio" accept="audio/*"/></label>
-    <label class="f">Target Benda<input type="text" id="inObj" value="Meja / Gelas"/></label>
-    <label class="f">Target Gerakan<input type="number" id="inShake" value="20" min="5" max="120"/></label>
-    <label class="f">Soal Math<input type="number" id="inMath" value="2" min="1" max="5"/></label>
-    <label class="f">Batas Snooze<input type="number" id="inSnooze" value="2" min="0" max="5"/></label>
-  </div>
-  <div class="days" id="days"></div>
-  <div class="chk">
-    <label><input type="checkbox" id="mCam" checked/> Foto Wajah</label>
-    <label><input type="checkbox" id="mObj" checked/> Foto Benda</label>
-    <label><input type="checkbox" id="mShake" checked/> Gerakan</label>
-    <label><input type="checkbox" id="mMath" checked/> Math</label>
-  </div>
-  <div class="row" style="margin-top:14px">
-    <button id="addBtn" type="button">Simpan Alarm</button>
-    <button id="testBtn" class="sec" type="button">Tes Alarm</button>
-  </div>
-</section>
-
-<section id="ring" class="card" style="display:none;border-color:var(--blue);box-shadow:0 12px 36px rgba(0,102,255,0.18)">
-  <div class="row" style="justify-content:space-between;margin-top:0">
-    <div>
-      <span class="tag b">ALARM BERBUNYI</span>
-      <h2 id="rTitle" style="margin-top:8px;margin-bottom:2px"></h2>
-      <p class="m" id="rSub"></p>
+    <div class="top-right">
+      <button id="themeBtn" class="sec" type="button" title="Ganti Tema">Mode Gelap</button>
+      <button id="audioReadyBtn" class="sec" type="button">Aktifkan Audio</button>
+      <div class="clk">
+        <b id="clk">--:--:--</b>
+        <span id="dt" class="m"></span>
+      </div>
     </div>
-    <button id="snoozeBtn" class="w" type="button">Snooze 5 Menit</button>
+  </header>
+
+  <div class="next-banner">
+    <span>Alarm Aktif Berikutnya: <b id="nextTxt" style="color:var(--primary)">Belum ada jadwal aktif</b></span>
+    <span id="nextCd" class="tag">--</span>
   </div>
 
-  <video id="vid" autoplay playsinline muted style="display:none"></video>
-
-  <input type="file" id="fileCamFace" accept="image/*" capture="user" style="display:none"/>
-  <input type="file" id="fileCamObj" accept="image/*" capture="environment" style="display:none"/>
-
-  <div id="sCam" class="sub">
-    <div class="row" style="justify-content:space-between;margin-top:0">
-      <h3>1. Foto Wajah</h3>
-      <span id="tCam" class="tag">Belum</span>
+  <!-- Ringing Section -->
+  <section id="ring" class="card ring-card" style="display:none">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <span class="tag b">ALARM BERBUNYI</span>
+        <h2 id="rTitle" style="margin-top:8px;margin-bottom:2px;font-size:1.3rem"></h2>
+        <p class="m" id="rSub"></p>
+      </div>
+      <button id="snoozeBtn" class="w" type="button">Snooze 5 Menit</button>
     </div>
-    <div class="row">
-      <button id="flipFaceBtn" class="sec" type="button">Kamera Depan</button>
-      <button id="snapFaceBtn" type="button">Ambil Foto Live</button>
-      <button id="fileFaceBtn" class="sec" type="button">Kamera HP / Galeri</button>
-    </div>
-    <img id="prevFace" class="snap" alt="Foto wajah" style="display:none"/>
-  </div>
 
-  <div id="sObj" class="sub">
-    <div class="row" style="justify-content:space-between;margin-top:0">
-      <h3>2. Foto Benda: <span id="objTxt" style="color:var(--blue)"></span></h3>
-      <span id="tObj" class="tag">Belum</span>
-    </div>
-    <div class="row">
-      <button id="flipObjBtn" class="sec" type="button">Kamera Belakang</button>
-      <button id="snapObjBtn" type="button">Foto Benda Live</button>
-      <button id="fileObjBtn" class="sec" type="button">Kamera HP / Galeri</button>
-    </div>
-    <img id="prevObj" class="snap" alt="Foto benda" style="display:none"/>
-  </div>
+    <video id="vid" autoplay playsinline muted style="display:none"></video>
+    <input type="file" id="fileCamFace" accept="image/*" capture="user" style="display:none"/>
+    <input type="file" id="fileCamObj" accept="image/*" capture="environment" style="display:none"/>
 
-  <div id="sShake" class="sub">
-    <div class="row" style="justify-content:space-between;margin-top:0">
-      <h3>3. Gerakan</h3>
-      <span id="tShake" class="tag">0 / 20</span>
+    <div id="sCam" class="sub">
+      <div class="row" style="justify-content:space-between">
+        <h3>1. Misi Foto Wajah</h3>
+        <span id="tCam" class="tag">Belum</span>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="flipFaceBtn" class="sec" type="button">Kamera Depan</button>
+        <button id="snapFaceBtn" type="button">Ambil Foto Live</button>
+        <button id="fileFaceBtn" class="sec" type="button">Kamera HP / Galeri</button>
+      </div>
+      <img id="prevFace" class="snap" alt="Foto wajah" style="display:none"/>
     </div>
-    <div class="row">
-      <button id="motBtn" class="sec" type="button">Sensor Gerak</button>
-      <button id="tapShakeBtn" type="button">Ketuk (+1)</button>
-      <button id="simBtn" class="sec" type="button">Dorong (+5)</button>
+
+    <div id="sObj" class="sub">
+      <div class="row" style="justify-content:space-between">
+        <h3>2. Misi Foto Benda: <span id="objTxt" style="color:var(--primary)"></span></h3>
+        <span id="tObj" class="tag">Belum</span>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="flipObjBtn" class="sec" type="button">Kamera Belakang</button>
+        <button id="snapObjBtn" type="button">Foto Benda Live</button>
+        <button id="fileObjBtn" class="sec" type="button">Kamera HP / Galeri</button>
+      </div>
+      <img id="prevObj" class="snap" alt="Foto benda" style="display:none"/>
     </div>
-    <div class="bar"><div id="mBar" class="fill"></div></div>
-  </div>
 
-  <div id="sMath" class="sub">
-    <div class="row" style="justify-content:space-between;margin-top:0">
-      <h3>4. Matematika</h3>
-      <span id="tMath" class="tag">0 / 2</span>
+    <div id="sShake" class="sub">
+      <div class="row" style="justify-content:space-between">
+        <h3>3. Misi Gerakan / Guncang</h3>
+        <span id="tShake" class="tag">0 / 20</span>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="motBtn" class="sec" type="button">Aktifkan Sensor Gerak</button>
+        <button id="tapShakeBtn" type="button">Ketuk (+1)</button>
+        <button id="simBtn" class="sec" type="button">Dorong (+5)</button>
+      </div>
+      <div class="bar"><div id="mBar" class="fill"></div></div>
     </div>
-    <p id="mQ" style="font-weight:800;font-size:1.05rem;margin:10px 0 4px;color:var(--blue)"></p>
-    <div class="row">
-      <input type="number" id="mAns" placeholder="Jawaban"/>
-      <button id="mSub" type="button">Jawab</button>
+
+    <div id="sMath" class="sub">
+      <div class="row" style="justify-content:space-between">
+        <h3>4. Misi Matematika</h3>
+        <span id="tMath" class="tag">0 / 2</span>
+      </div>
+      <p id="mQ" style="font-weight:800;font-size:1.15rem;margin:10px 0 6px;color:var(--primary)"></p>
+      <div class="row">
+        <input type="number" id="mAns" placeholder="Ketik jawaban..."/>
+        <button id="mSub" type="button">Jawab</button>
+      </div>
     </div>
-  </div>
 
-  <canvas id="can" style="display:none"></canvas>
+    <canvas id="can" style="display:none"></canvas>
 
-  <div class="row" style="margin-top:16px">
-    <button id="stopBtn" class="ok" type="button" disabled>Matikan Alarm</button>
-  </div>
-</section>
-
-<section class="card">
-  <h2>Daftar Alarm</h2>
-  <div id="alist"></div>
-</section>
-
-<section class="card">
-  <div class="row" style="justify-content:space-between;margin-top:0">
-    <h2>Riwayat</h2>
-    <button id="clrBtn" class="sec" type="button">Hapus Riwayat</button>
-  </div>
-  <div id="llist" class="logs"></div>
-  <div class="sub">
-    <h3 style="margin-bottom:8px">Data Jadwal (JSON)</h3>
-    <textarea id="jBox"></textarea>
-    <div class="row">
-      <button id="expBtn" class="sec" type="button">Ekspor</button>
-      <button id="impBtn" class="sec" type="button">Impor</button>
+    <div class="row" style="margin-top:16px">
+      <button id="stopBtn" class="ok" type="button" style="width:100%;padding:13px;font-size:1rem" disabled>Selesaikan Misi untuk Mematikan</button>
     </div>
-  </div>
-</section>
+  </section>
+
+  <!-- Create / Edit Alarm -->
+  <section class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 id="formTitle" style="margin:0">Atur Jadwal Alarm</h2>
+      <button id="cancelEditBtn" class="sec" type="button" style="display:none;padding:6px 11px;font-size:.8rem">Batal Edit</button>
+    </div>
+
+    <!-- Practical Digital Time Setter (No Analog Clock) -->
+    <div class="time-builder">
+      <div class="roller-group">
+        <div class="roller">
+          <button type="button" id="hUp">▲</button>
+          <input type="number" id="inHour" min="0" max="23" value="06"/>
+          <button type="button" id="hDn">▼</button>
+          <span>Jam</span>
+        </div>
+        <div class="colon">:</div>
+        <div class="roller">
+          <button type="button" id="mUp">▲</button>
+          <input type="number" id="inMin" min="0" max="59" value="00"/>
+          <button type="button" id="mDn">▼</button>
+          <span>Menit</span>
+        </div>
+      </div>
+
+      <div class="presets">
+        <button type="button" class="chip" data-rel="5">+5 Mnt</button>
+        <button type="button" class="chip" data-rel="15">+15 Mnt</button>
+        <button type="button" class="chip" data-rel="30">+30 Mnt</button>
+        <button type="button" class="chip" data-abs="05:00">05:00</button>
+        <button type="button" class="chip" data-abs="06:00">06:00</button>
+        <button type="button" class="chip" data-abs="07:30">07:30</button>
+      </div>
+    </div>
+
+    <div class="g">
+      <label class="f">Label Alarm
+        <input type="text" id="inLabel" value="Bangun Pagi" placeholder="Contoh: Kuliah / Kerja"/>
+      </label>
+      <label class="f">Nada Dering
+        <div class="row" style="flex-wrap:nowrap;gap:6px">
+          <select id="inTone" style="flex:1">
+            <option value="dual">Sirine Ganda</option>
+            <option value="pulse">Denyut Cepat</option>
+            <option value="chime">Nada Naik</option>
+          </select>
+          <button type="button" id="prevToneBtn" class="sec" style="padding:10px 11px" title="Dengar Nada">▶</button>
+        </div>
+      </label>
+      <label class="f">Audio Kustom (Opsional)
+        <input type="file" id="inAudio" accept="audio/*"/>
+      </label>
+      <label class="f">Target Foto Benda
+        <input type="text" id="inObj" value="Meja / Gelas" placeholder="Contoh: Botol Minum"/>
+      </label>
+      <label class="f">Target Gerakan
+        <input type="number" id="inShake" value="15" min="5" max="120"/>
+      </label>
+      <label class="f">Jumlah Soal Math
+        <input type="number" id="inMath" value="2" min="1" max="5"/>
+      </label>
+      <label class="f">Batas Snooze
+        <input type="number" id="inSnooze" value="2" min="0" max="5"/>
+      </label>
+    </div>
+
+    <div class="days" id="days"></div>
+
+    <div class="chk">
+      <label class="m-pill"><input type="checkbox" id="mCam" checked/> Foto Wajah</label>
+      <label class="m-pill"><input type="checkbox" id="mObj" checked/> Foto Benda</label>
+      <label class="m-pill"><input type="checkbox" id="mShake" checked/> Gerakan</label>
+      <label class="m-pill"><input type="checkbox" id="mMath" checked/> Matematika</label>
+    </div>
+
+    <div class="row" style="margin-top:16px">
+      <button id="addBtn" type="button">Simpan Alarm</button>
+      <button id="testBtn" class="sec" type="button">Simulasi Alarm Sekarang</button>
+    </div>
+  </section>
+
+  <!-- Alarm List -->
+  <section class="card">
+    <h2>Daftar Alarm Tersimpan</h2>
+    <div id="alist"></div>
+  </section>
+
+  <!-- History & Backup -->
+  <section class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0">Riwayat Bangun</h2>
+      <button id="clrBtn" class="sec" type="button">Bersihkan Riwayat</button>
+    </div>
+    <div id="llist" class="logs"></div>
+
+    <div class="sub">
+      <h3 style="margin-bottom:8px">Cadangkan / Pulihkan Jadwal (JSON)</h3>
+      <textarea id="jBox" placeholder="Klik Ekspor untuk melihat data JSON jadwal Anda..."></textarea>
+      <div class="row" style="margin-top:10px">
+        <button id="expBtn" class="sec" type="button">Ekspor JSON</button>
+        <button id="impBtn" class="sec" type="button">Impor JSON</button>
+      </div>
+    </div>
+  </section>
 </div>
 
+<div id="toast" class="toast"></div>
+
 <script>
-const KA="ay_alarms_v5",KL="ay_logs_v5",DN=["Min","Sen","Sel","Rab","Kam","Jum","Sab"],$=id=>document.getElementById(id);
-let alarms=JSON.parse(localStorage.getItem(KA)||"[]"),logs=JSON.parse(localStorage.getItem(KL)||"[]");
-let selDays=[1,2,3,4,5],customAudioUrl=null,audioEl=null,actx=null,beepId=null,vibId=null,wakeLock=null;
-let stream=null,facing="user",activeCfg=null,snoozeUsed=0,snoozeUntil=null,firedKey="";
-let okCam=false,okObj=false,shakeN=0,shakeGoal=20,lastShake=0,mathDone=0,mathGoal=2,mathCur=0,faceUrl=null,objUrl=null;
+const KA="ay_alarms_v6", KL="ay_logs_v6", KT="ay_theme_v6";
+const DN=["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
+const $=id=>document.getElementById(id);
+
+let alarms=[];
+let logs=[];
+try{alarms=JSON.parse(localStorage.getItem(KA)||"[]");}catch(_){alarms=[];}
+try{logs=JSON.parse(localStorage.getItem(KL)||"[]");}catch(_){logs=[];}
+
+let selDays=[1,2,3,4,5];
+let editId=null;
+let customAudioData=null;
+let audioEl=null, actx=null, beepId=null, vibId=null, wakeLock=null, previewTimeout=null;
+let stream=null, facing="user", activeCfg=null, snoozeUsed=0, snoozeUntil=null, firedKey="";
+let okCam=false, okObj=false, shakeN=0, shakeGoal=15, lastShake=0, mathDone=0, mathGoal=2, mathCur=0;
+let faceUrl=null, objUrl=null;
 
 const isSecure=window.isSecureContext;
-const saveAll=()=>{try{localStorage.setItem(KA,JSON.stringify(alarms));localStorage.setItem(KL,JSON.stringify(logs));}catch(_){}};
-const setTag=(el,txt,cls="")=>{el.textContent=txt;el.className="tag "+(cls||"");};
 
-async function unlockAudioAndWake(){
+function showToast(msg){
+  const t=$("toast");
+  t.textContent=msg;
+  t.classList.add("show");
+  clearTimeout(t._tid);
+  t._tid=setTimeout(()=>t.classList.remove("show"),2600);
+}
+
+function saveAll(){
+  try{
+    localStorage.setItem(KA,JSON.stringify(alarms));
+  }catch(_){
+    showToast("Gagal menyimpan jadwal: memori browser penuh.");
+  }
+  try{
+    localStorage.setItem(KL,JSON.stringify(logs));
+  }catch(_){
+    while(logs.length>2){
+      logs.shift();
+      try{localStorage.setItem(KL,JSON.stringify(logs));break;}catch(__){}
+    }
+  }
+}
+
+const setTag=(el,txt,cls="")=>{el.textContent=txt;el.className="tag "+(cls||"");};
+const pad2=n=>String(Math.max(0,Math.min(59,parseInt(n,10)||0))).padStart(2,"0");
+
+/* Theme Toggle */
+function applyTheme(dark){
+  document.body.classList.toggle("dark",dark);
+  $("themeBtn").textContent=dark?"Mode Terang":"Mode Gelap";
+  localStorage.setItem(KT,dark?"1":"0");
+}
+applyTheme(localStorage.getItem(KT)==="1");
+$("themeBtn").onclick=()=>applyTheme(!document.body.classList.contains("dark"));
+
+/* Practical Digital Time Controls */
+function setTimeInputs(h,m){
+  const hh=((parseInt(h,10)||0)%24+24)%24;
+  const mm=((parseInt(m,10)||0)%60+60)%60;
+  $("inHour").value=pad2(hh);
+  $("inMin").value=pad2(mm);
+}
+function getFormattedTime(){
+  return `${pad2($("inHour").value)}:${pad2($("inMin").value)}`;
+}
+$("hUp").onclick=()=>setTimeInputs((+$("inHour").value||0)+1, $("inMin").value);
+$("hDn").onclick=()=>setTimeInputs((+$("inHour").value||0)-1, $("inMin").value);
+$("mUp").onclick=()=>setTimeInputs($("inHour").value, (+$("inMin").value||0)+1);
+$("mDn").onclick=()=>setTimeInputs($("inHour").value, (+$("inMin").value||0)-1);
+$("inHour").onchange=()=>setTimeInputs($("inHour").value, $("inMin").value);
+$("inMin").onchange=()=>setTimeInputs($("inHour").value, $("inMin").value);
+
+document.querySelectorAll(".chip").forEach(btn=>{
+  btn.onclick=()=>{
+    if(btn.dataset.rel){
+      const d=new Date(Date.now()+parseInt(btn.dataset.rel,10)*60000);
+      setTimeInputs(d.getHours(),d.getMinutes());
+      showToast(`Jam diatur ke ${getFormattedTime()}`);
+    }else if(btn.dataset.abs){
+      const [h,m]=btn.dataset.abs.split(":");
+      setTimeInputs(h,m);
+    }
+  };
+});
+
+/* Audio & WakeLock */
+async function unlockAudioAndWake(silent=false){
   try{
     if(!actx||actx.state==="closed")actx=new(window.AudioContext||window.webkitAudioContext)();
     if(actx.state==="suspended")await actx.resume();
     const o=actx.createOscillator(),g=actx.createGain();
-    g.gain.value=0.001;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+0.04);
+    g.gain.value=0.001;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+0.03);
   }catch(_){}
   try{
-    if("wakeLock" in navigator&&!wakeLock)wakeLock=await navigator.wakeLock.request("screen");
+    if("wakeLock" in navigator&&!wakeLock){
+      wakeLock=await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release",()=>{wakeLock=null;});
+    }
   }catch(_){}
-  $("audioReadyBtn").textContent="Audio Aktif";
+  $("audioReadyBtn").textContent="Audio Siap ✓";
   $("audioReadyBtn").className="ok";
+  if(!silent)showToast("Sistem audio & layar aktif siap digunakan");
 }
 
+function startSound(tone,customSrc=customAudioData){
+  stopSound();
+  if(customSrc){
+    audioEl=new Audio(customSrc);
+    audioEl.loop=true;
+    audioEl.play().catch(()=>{});
+  }
+  try{
+    if(!actx||actx.state==="closed")actx=new(window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended")actx.resume();
+    let step=0;
+    beepId=setInterval(()=>{
+      if(!actx)return;
+      step++;
+      const o=actx.createOscillator(),g=actx.createGain();
+      o.type=tone==="pulse"?"square":tone==="chime"?"sine":"sawtooth";
+      const f=tone==="chime"?[523.25,659.25,783.99,1046.5][step%4]:tone==="pulse"?880:(step%2?960:720);
+      o.frequency.value=f;
+      g.gain.setValueAtTime(0.16,actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.22);
+      o.connect(g);g.connect(actx.destination);
+      o.start();o.stop(actx.currentTime+0.23);
+    },tone==="pulse"?310:460);
+  }catch(_){}
+  if("vibrate" in navigator)vibId=setInterval(()=>navigator.vibrate([300,200]),550);
+}
+
+function stopSound(){
+  clearInterval(beepId);clearInterval(vibId);clearTimeout(previewTimeout);
+  beepId=vibId=previewTimeout=null;
+  if(audioEl){audioEl.pause();audioEl=null;}
+  if("vibrate" in navigator)navigator.vibrate(0);
+}
+
+$("prevToneBtn").onclick=()=>{
+  unlockAudioAndWake(true);
+  if(beepId){stopSound();$("prevToneBtn").textContent="▶";return;}
+  startSound($("inTone").value,customAudioData);
+  $("prevToneBtn").textContent="■";
+  previewTimeout=setTimeout(()=>{stopSound();$("prevToneBtn").textContent="▶";},2500);
+};
+
+$("inAudio").onchange=e=>{
+  const f=e.target.files?.[0];
+  if(!f)return;
+  if(f.size>2.5*1024*1024){
+    customAudioData=URL.createObjectURL(f);
+    showToast("Audio besar dimuat untuk sesi ini");
+    return;
+  }
+  const r=new FileReader();
+  r.onload=ev=>{customAudioData=ev.target.result;showToast("Audio kustom berhasil dimuat");};
+  r.readAsDataURL(f);
+};
+
+/* Day Picker */
 function renderDayPicker(){
   const p=$("days");p.innerHTML="";
   DN.forEach((d,i)=>{
     const b=document.createElement("button");b.type="button";b.textContent=d;
     b.className="db"+(selDays.includes(i)?" on":"");
-    b.onclick=()=>{selDays=selDays.includes(i)?selDays.filter(x=>x!==i):[...selDays,i];renderDayPicker();};
+    b.onclick=()=>{
+      selDays=selDays.includes(i)?selDays.filter(x=>x!==i):[...selDays,i].sort();
+      renderDayPicker();
+    };
     p.appendChild(b);
   });
+  const onceBtn=document.createElement("button");
+  onceBtn.type="button";onceBtn.className="db"+(selDays.length===0?" on":"");
+  onceBtn.textContent="Sekali Saja";
+  onceBtn.onclick=()=>{selDays=[];renderDayPicker();};
+  p.appendChild(onceBtn);
 }
 
+/* Next Alarm Countdown */
+function updateNextBanner(){
+  const enabledAlarms=alarms.filter(a=>a.enabled);
+  if(!enabledAlarms.length){
+    $("nextTxt").textContent="Tidak ada alarm aktif";
+    $("nextCd").textContent="Nonaktif";
+    $("nextCd").className="tag";
+    return;
+  }
+  const now=new Date();
+  let bestDiff=Infinity, bestAlarm=null;
+  enabledAlarms.forEach(a=>{
+    const [hh,mm]=a.time.split(":").map(Number);
+    for(let addDay=0;addDay<7;addDay++){
+      const cand=new Date(now);
+      cand.setDate(now.getDate()+addDay);
+      cand.setHours(hh,mm,0,0);
+      if(cand<=now)continue;
+      if(!a.days.length||a.days.includes(cand.getDay())){
+        const diff=cand-now;
+        if(diff<bestDiff){bestDiff=diff;bestAlarm=a;}
+        break;
+      }
+    }
+  });
+  if(bestAlarm){
+    const hrs=Math.floor(bestDiff/3600000);
+    const mins=Math.floor((bestDiff%3600000)/60000);
+    $("nextTxt").textContent=`${bestAlarm.time} (${bestAlarm.label})`;
+    $("nextCd").textContent=hrs>0?`${hrs} jam ${mins} mnt lagi`:`${Math.max(1,mins)} mnt lagi`;
+    $("nextCd").className="tag ok";
+  }
+}
+
+/* Render Alarms */
 function renderAlarms(){
   const box=$("alist");box.innerHTML="";
-  if(!alarms.length){box.innerHTML='<p class="m">Kosong</p>';return;}
-  alarms.forEach(a=>{
-    const row=document.createElement("div");row.className="aitem";
-    const dTxt=a.days.length?a.days.map(i=>DN[i]).join(", "):"Sekali";
-    const mTxt=[a.mCam&&"Wajah",a.mObj&&"Benda",a.mShake&&"Gerak",a.mMath&&"Math"].filter(Boolean).join(" • ")||"Langsung";
-    row.innerHTML=`<div><div class="atime">${a.time} <span class="tag ${a.enabled?"ok":""}">${a.enabled?"Aktif":"Mati"}</span></div><div><b>${a.label}</b> • <span class="m">${dTxt}</span></div><div class="m">${mTxt} • Snooze ${a.snoozeMax}x</div></div>`;
-    const ac=document.createElement("div");ac.className="row";ac.style.marginTop="0";
-    const tBtn=document.createElement("button");tBtn.type="button";tBtn.className="sec";tBtn.textContent=a.enabled?"Matikan":"Aktifkan";
-    tBtn.onclick=()=>{a.enabled=!a.enabled;saveAll();renderAlarms();};
+  updateNextBanner();
+  if(!alarms.length){
+    box.innerHTML='<p class="m">Belum ada jadwal alarm. Atur jam di atas lalu klik Simpan Alarm.</p>';
+    return;
+  }
+  alarms.sort((a,b)=>a.time.localeCompare(b.time)).forEach(a=>{
+    const row=document.createElement("div");
+    row.className="aitem"+(a.enabled?"":" off");
+    const dTxt=a.days.length?a.days.map(i=>DN[i]).join(", "):"Sekali saja";
+    const mTxt=[a.mCam&&"Wajah",a.mObj&&"Benda",a.mShake&&"Gerak",a.mMath&&"Math"].filter(Boolean).join(" • ")||"Tanpa Misi";
+    row.innerHTML=`
+      <div>
+        <div class="atime">${a.time} <span class="tag ${a.enabled?"ok":""}">${a.enabled?"Aktif":"Mati"}</span></div>
+        <div style="margin-top:3px"><b>${a.label}</b> • <span class="m">${dTxt}</span></div>
+        <div class="m" style="margin-top:2px">Misi: ${mTxt} • Snooze ${a.snoozeMax}x</div>
+      </div>`;
+    const ac=document.createElement("div");ac.className="row";
+
+    const eBtn=document.createElement("button");eBtn.type="button";eBtn.className="sec";eBtn.textContent="Edit";
+    eBtn.onclick=()=>loadForEdit(a);
+
+    const tBtn=document.createElement("button");tBtn.type="button";tBtn.className="sec";
+    tBtn.textContent=a.enabled?"Matikan":"Aktifkan";
+    tBtn.onclick=()=>{
+      a.enabled=!a.enabled;saveAll();renderAlarms();
+      showToast(a.enabled?`Alarm ${a.time} diaktifkan`:`Alarm ${a.time} dimatikan`);
+    };
+
     const rBtn=document.createElement("button");rBtn.type="button";rBtn.className="b";rBtn.textContent="Hapus";
-    rBtn.onclick=()=>{alarms=alarms.filter(x=>x.id!==a.id);saveAll();renderAlarms();};
-    ac.append(tBtn,rBtn);row.appendChild(ac);box.appendChild(row);
+    rBtn.onclick=()=>{
+      alarms=alarms.filter(x=>x.id!==a.id);
+      if(editId===a.id)resetForm();
+      saveAll();renderAlarms();showToast("Alarm dihapus");
+    };
+
+    ac.append(eBtn,tBtn,rBtn);
+    row.appendChild(ac);
+    box.appendChild(row);
   });
 }
 
+function loadForEdit(a){
+  editId=a.id;
+  const [h,m]=a.time.split(":");
+  setTimeInputs(h,m);
+  $("inLabel").value=a.label;
+  $("inTone").value=a.tone||"dual";
+  $("inObj").value=a.obj||"Meja / Gelas";
+  $("inShake").value=a.shake||15;
+  $("inMath").value=a.math||2;
+  $("inSnooze").value=a.snoozeMax??2;
+  $("mCam").checked=!!a.mCam;
+  $("mObj").checked=!!a.mObj;
+  $("mShake").checked=!!a.mShake;
+  $("mMath").checked=!!a.mMath;
+  selDays=[...(a.days||[])];
+  customAudioData=a.customAudio||null;
+  renderDayPicker();
+  $("formTitle").textContent=`Edit Alarm (${a.time})`;
+  $("addBtn").textContent="Perbarui Alarm";
+  $("cancelEditBtn").style.display="inline-block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetForm(){
+  editId=null;
+  $("formTitle").textContent="Atur Jadwal Alarm";
+  $("addBtn").textContent="Simpan Alarm";
+  $("cancelEditBtn").style.display="none";
+}
+$("cancelEditBtn").onclick=resetForm;
+
+/* Render Logs */
 function renderLogs(){
   const box=$("llist");box.innerHTML="";
-  if(!logs.length){box.innerHTML='<p class="m">Kosong</p>';return;}
+  if(!logs.length){box.innerHTML='<p class="m">Belum ada riwayat penyelesaian alarm.</p>';return;}
   logs.slice().reverse().forEach(l=>{
     const c=document.createElement("div");c.className="lcard";
     let imgs="";
@@ -383,42 +790,21 @@ function renderLogs(){
   });
 }
 
-function startSound(tone){
-  stopSound();
-  if(customAudioUrl){audioEl=new Audio(customAudioUrl);audioEl.loop=true;audioEl.play().catch(()=>{});}
-  try{
-    if(!actx||actx.state==="closed")actx=new(window.AudioContext||window.webkitAudioContext)();
-    if(actx.state==="suspended")actx.resume();
-    let step=0;
-    beepId=setInterval(()=>{
-      if(!actx)return;step++;
-      const o=actx.createOscillator(),g=actx.createGain();
-      o.type=tone==="pulse"?"square":tone==="chime"?"sine":"sawtooth";
-      const f=tone==="chime"?[523,659,784,1046][step%4]:tone==="pulse"?880:(step%2?960:720);
-      o.frequency.value=f;g.gain.value=.16;
-      o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.22);
-    },tone==="pulse"?320:480);
-  }catch(_){}
-  if("vibrate" in navigator)vibId=setInterval(()=>navigator.vibrate([300,200]),550);
-}
-
-function stopSound(){
-  clearInterval(beepId);clearInterval(vibId);beepId=vibId=null;
-  if(audioEl){audioEl.pause();audioEl=null;}
-  if("vibrate" in navigator)navigator.vibrate(0);
-}
-
+/* Camera & Image Processing */
 async function openCam(f=facing){
   facing=f;
   if(!isSecure||!navigator.mediaDevices?.getUserMedia){
     $("vid").style.display="none";
     return false;
   }
-  if(stream)stream.getTracks().forEach(t=>t.stop());
+  closeCam();
+  await new Promise(r=>setTimeout(r,150));
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});
-    $("vid").style.display="block";
-    $("vid").srcObject=stream;
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});
+    const v=$("vid");
+    v.srcObject=stream;
+    v.style.display="block";
+    await v.play().catch(()=>{});
     return true;
   }catch(_){
     $("vid").style.display="none";
@@ -428,16 +814,20 @@ async function openCam(f=facing){
 
 function closeCam(){
   if(stream)stream.getTracks().forEach(t=>t.stop());
-  stream=null;$("vid").srcObject=null;$("vid").style.display="none";
+  stream=null;
+  const v=$("vid");
+  v.srcObject=null;
+  v.style.display="none";
 }
 
 function captureFromVideo(){
   const v=$("vid");
   if(!v.videoWidth||!v.videoHeight)return null;
-  const c=$("can"),maxW=640,scale=Math.min(1,maxW/v.videoWidth);
-  c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);
+  const c=$("can"),maxW=560,scale=Math.min(1,maxW/v.videoWidth);
+  c.width=Math.round(v.videoWidth*scale);
+  c.height=Math.round(v.videoHeight*scale);
   c.getContext("2d").drawImage(v,0,0,c.width,c.height);
-  return c.toDataURL("image/jpeg",0.72);
+  return c.toDataURL("image/jpeg",0.7);
 }
 
 function processImageFile(file,targetType){
@@ -446,37 +836,46 @@ function processImageFile(file,targetType){
   reader.onload=ev=>{
     const img=new Image();
     img.onload=()=>{
-      const c=$("can"),maxW=640,scale=Math.min(1,maxW/img.width);
-      c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+      const c=$("can"),maxW=560,scale=Math.min(1,maxW/img.width);
+      c.width=Math.round(img.width*scale);
+      c.height=Math.round(img.height*scale);
       c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-      const data=c.toDataURL("image/jpeg",0.72);
+      const data=c.toDataURL("image/jpeg",0.7);
       if(targetType==="face"){
         faceUrl=data;$("prevFace").src=data;$("prevFace").style.display="block";
-        okCam=true;setTag($("tCam"),"Selesai","ok");
+        okCam=true;setTag($("tCam"),"Selesai ✓","ok");
       }else{
         objUrl=data;$("prevObj").src=data;$("prevObj").style.display="block";
-        okObj=true;setTag($("tObj"),"Selesai","ok");
+        okObj=true;setTag($("tObj"),"Selesai ✓","ok");
       }
       checkDone();
+      showToast("Foto misi berhasil diverifikasi");
     };
     img.src=ev.target.result;
   };
   reader.readAsDataURL(file);
 }
 
+/* Math & Motion Missions */
 function nextMath(){
-  const a=Math.floor(Math.random()*25)+12,b=Math.floor(Math.random()*19)+7,op=Math.random()>.5?"+":"-";
+  const a=Math.floor(Math.random()*24)+11;
+  const b=Math.floor(Math.random()*18)+6;
+  const op=Math.random()>.5?"+":"-";
   mathCur=op==="+"?a+b:a-b;
-  $("mQ").textContent=`${a} ${op} ${b} = ?`;
+  $("mQ").textContent=`Berapa hasil dari ${a} ${op} ${b} ?`;
   $("mAns").value="";
 }
 
 function checkDone(){
+  if(!activeCfg)return;
   const c=!activeCfg.mCam||okCam;
   const o=!activeCfg.mObj||okObj;
   const s=!activeCfg.mShake||shakeN>=shakeGoal;
   const m=!activeCfg.mMath||mathDone>=mathGoal;
-  $("stopBtn").disabled=!(c&&o&&s&&m);
+  const ready=c&&o&&s&&m;
+  const btn=$("stopBtn");
+  btn.disabled=!ready;
+  btn.textContent=ready?"Matikan Alarm Sekarang ✓":"Selesaikan Semua Misi Aktif";
 }
 
 function addShake(n){
@@ -490,18 +889,20 @@ function addShake(n){
 function onMotion(e){
   const a=e.accelerationIncludingGravity;if(!a)return;
   const mag=Math.hypot(a.x||0,a.y||0,a.z||0),now=Date.now();
-  if(mag>22&&now-lastShake>230){lastShake=now;addShake(1);}
+  if(mag>20&&now-lastShake>200){lastShake=now;addShake(1);}
 }
 
+/* Trigger & Stop Alarm */
 async function triggerAlarm(cfg,isSnooze=false){
+  stopSound();
   activeCfg=cfg;
   if(!isSnooze)snoozeUsed=0;
   snoozeUntil=null;
-  okCam=false;okObj=false;shakeN=0;shakeGoal=cfg.shake||20;mathDone=0;mathGoal=cfg.math||2;
+  okCam=false;okObj=false;shakeN=0;shakeGoal=cfg.shake||15;mathDone=0;mathGoal=cfg.math||2;
   faceUrl=null;objUrl=null;
 
   $("rTitle").textContent=cfg.label||"Alarm Yoan";
-  $("rSub").textContent=`Snooze ${snoozeUsed}/${cfg.snoozeMax}`;
+  $("rSub").textContent=`Kesempatan Snooze: ${snoozeUsed} dari ${cfg.snoozeMax}`;
   $("snoozeBtn").disabled=snoozeUsed>=cfg.snoozeMax||cfg.snoozeMax===0;
 
   $("sCam").style.display=cfg.mCam?"block":"none";
@@ -519,9 +920,10 @@ async function triggerAlarm(cfg,isSnooze=false){
   setTag($("tMath"),`0 / ${mathGoal}`);
 
   $("ring").style.display="block";
+  window.scrollTo({top:0,behavior:"smooth"});
   nextMath();
   checkDone();
-  startSound(cfg.tone||"dual");
+  startSound(cfg.tone||"dual",cfg.customAudio||customAudioData);
 
   if(cfg.mCam)await openCam("user");
   else if(cfg.mObj)await openCam("environment");
@@ -531,6 +933,9 @@ function tick(){
   const now=new Date();
   $("clk").textContent=now.toLocaleTimeString("id-ID",{hour12:false});
   $("dt").textContent=now.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"short",year:"numeric"});
+
+  if(now.getSeconds()===0)updateNextBanner();
+
   if(snoozeUntil&&now.getTime()>=snoozeUntil&&activeCfg&&$("ring").style.display==="none"){
     triggerAlarm(activeCfg,true);
     return;
@@ -548,20 +953,21 @@ function tick(){
 setInterval(tick,500);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick();});
 
-$("audioReadyBtn").onclick=unlockAudioAndWake;
-$("inAudio").onchange=e=>{const f=e.target.files?.[0];if(f)customAudioUrl=URL.createObjectURL(f);};
+/* Event Bindings */
+$("audioReadyBtn").onclick=()=>unlockAudioAndWake(false);
 
 $("addBtn").onclick=()=>{
-  unlockAudioAndWake();
-  if(!$("inTime").value)return;
-  alarms.push({
-    id:Date.now(),
-    time:$("inTime").value,
+  unlockAudioAndWake(true);
+  const timeStr=getFormattedTime();
+  const payload={
+    id:editId||Date.now(),
+    time:timeStr,
     label:$("inLabel").value.trim()||"Alarm Yoan",
     tone:$("inTone").value,
+    customAudio:customAudioData,
     obj:$("inObj").value.trim()||"Benda Bebas",
-    shake:+$("inShake").value||20,
-    math:+$("inMath").value||2,
+    shake:Math.max(5,+$("inShake").value||15),
+    math:Math.max(1,+$("inMath").value||2),
     snoozeMax:Math.max(0,+$("inSnooze").value||0),
     days:[...selDays],
     mCam:$("mCam").checked,
@@ -569,19 +975,28 @@ $("addBtn").onclick=()=>{
     mShake:$("mShake").checked,
     mMath:$("mMath").checked,
     enabled:true
-  });
+  };
+  if(editId){
+    alarms=alarms.map(a=>a.id===editId?payload:a);
+    showToast(`Alarm ${timeStr} diperbarui`);
+    resetForm();
+  }else{
+    alarms.push(payload);
+    showToast(`Alarm ${timeStr} disimpan`);
+  }
   saveAll();renderAlarms();
 };
 
 $("testBtn").onclick=()=>{
-  unlockAudioAndWake();
+  unlockAudioAndWake(true);
   triggerAlarm({
-    label:$("inLabel").value.trim()||"Alarm Yoan",
+    label:$("inLabel").value.trim()||"Simulasi Alarm",
     tone:$("inTone").value,
+    customAudio:customAudioData,
     obj:$("inObj").value.trim()||"Benda Bebas",
-    shake:+$("inShake").value||10,
-    math:+$("inMath").value||1,
-    snoozeMax:+$("inSnooze").value||2,
+    shake:Math.max(5,+$("inShake").value||10),
+    math:Math.max(1,+$("inMath").value||1),
+    snoozeMax:Math.max(0,+$("inSnooze").value||2),
     mCam:$("mCam").checked,
     mObj:$("mObj").checked,
     mShake:$("mShake").checked,
@@ -595,67 +1010,100 @@ $("snoozeBtn").onclick=()=>{
   window.removeEventListener("devicemotion",onMotion);
   $("ring").style.display="none";
   snoozeUntil=Date.now()+5*60*1000;
+  showToast("Snooze aktif: alarm berbunyi lagi dalam 5 menit");
 };
 
 $("flipFaceBtn").onclick=()=>openCam("user");
 $("snapFaceBtn").onclick=async()=>{
-  if(facing!=="user")await openCam("user");
+  if(facing!=="user"||!stream)await openCam("user");
   const data=captureFromVideo();
   if(!data){$("fileCamFace").click();return;}
   faceUrl=data;$("prevFace").src=data;$("prevFace").style.display="block";
-  okCam=true;setTag($("tCam"),"Selesai","ok");checkDone();
+  okCam=true;setTag($("tCam"),"Selesai ✓","ok");checkDone();
 };
 $("fileFaceBtn").onclick=()=>$("fileCamFace").click();
 $("fileCamFace").onchange=e=>processImageFile(e.target.files?.[0],"face");
 
 $("flipObjBtn").onclick=()=>openCam("environment");
 $("snapObjBtn").onclick=async()=>{
-  if(facing!=="environment")await openCam("environment");
+  if(facing!=="environment"||!stream)await openCam("environment");
   const data=captureFromVideo();
   if(!data){$("fileCamObj").click();return;}
   objUrl=data;$("prevObj").src=data;$("prevObj").style.display="block";
-  okObj=true;setTag($("tObj"),"Selesai","ok");checkDone();
+  okObj=true;setTag($("tObj"),"Selesai ✓","ok");checkDone();
 };
 $("fileObjBtn").onclick=()=>$("fileCamObj").click();
 $("fileCamObj").onchange=e=>processImageFile(e.target.files?.[0],"obj");
 
 $("motBtn").onclick=async()=>{
-  if(!isSecure||typeof DeviceMotionEvent==="undefined")return;
-  if(typeof DeviceMotionEvent.requestPermission==="function"&&await DeviceMotionEvent.requestPermission()!=="granted")return;
+  if(!isSecure||typeof DeviceMotionEvent==="undefined"){
+    showToast("Sensor gerak tidak tersedia di perangkat ini, gunakan tombol Ketuk/Dorong");
+    return;
+  }
+  if(typeof DeviceMotionEvent.requestPermission==="function"){
+    const perm=await DeviceMotionEvent.requestPermission();
+    if(perm!=="granted"){showToast("Izin sensor gerak ditolak");return;}
+  }
   window.addEventListener("devicemotion",onMotion);
-  $("motBtn").textContent="Sensor Aktif";
+  $("motBtn").textContent="Sensor Aktif ✓";
   $("motBtn").className="ok";
+  showToast("Guncangkan perangkat Anda!");
 };
 $("tapShakeBtn").onclick=()=>addShake(1);
 $("simBtn").onclick=()=>addShake(5);
 
 $("mSub").onclick=()=>{
-  if(+$("mAns").value===mathCur){
+  const inp=$("mAns");
+  if(inp.value.trim()!=="" && Number(inp.value)===mathCur){
     mathDone++;
     setTag($("tMath"),`${mathDone} / ${mathGoal}`,mathDone>=mathGoal?"ok":"");
     if(mathDone>=mathGoal)checkDone();
     else nextMath();
   }else{
-    $("mAns").value="";
-    $("mAns").focus();
+    inp.classList.add("shake-err");
+    setTimeout(()=>inp.classList.remove("shake-err"),300);
+    inp.value="";inp.focus();
   }
 };
 $("mAns").onkeydown=e=>{if(e.key==="Enter")$("mSub").click();};
 
 $("stopBtn").onclick=()=>{
   const done=[activeCfg?.mCam&&"Wajah",activeCfg?.mObj&&"Benda",activeCfg?.mShake&&"Gerak",activeCfg?.mMath&&"Math"].filter(Boolean).join(", ")||"Langsung";
-  logs.push({label:activeCfg?.label||"Alarm Yoan",at:new Date().toLocaleString("id-ID"),missions:done,face:faceUrl,obj:objUrl});
-  while(logs.length>10)logs.shift();
+  logs.push({
+    label:activeCfg?.label||"Alarm Yoan",
+    at:new Date().toLocaleString("id-ID"),
+    missions:done,
+    face:faceUrl,
+    obj:objUrl
+  });
+  while(logs.length>8)logs.shift();
   saveAll();renderLogs();stopSound();closeCam();
   window.removeEventListener("devicemotion",onMotion);
-  $("ring").style.display="none";activeCfg=null;
+  $("ring").style.display="none";
+  activeCfg=null;
+  showToast("Selamat pagi! Semua misi berhasil diselesaikan.");
 };
 
-$("clrBtn").onclick=()=>{logs=[];saveAll();renderLogs();};
-$("expBtn").onclick=()=>{$("jBox").value=JSON.stringify(alarms,null,2);};
-$("impBtn").onclick=()=>{try{const p=JSON.parse($("jBox").value);if(Array.isArray(p)){alarms=p;saveAll();renderAlarms();}}catch(_){}};
+$("clrBtn").onclick=()=>{logs=[];saveAll();renderLogs();showToast("Riwayat dibersihkan");};
+$("expBtn").onclick=()=>{
+  const clean=alarms.map(({customAudio,...rest})=>rest);
+  $("jBox").value=JSON.stringify(clean,null,2);
+  showToast("Data JSON diekspor");
+};
+$("impBtn").onclick=()=>{
+  try{
+    const p=JSON.parse($("jBox").value);
+    if(Array.isArray(p)){
+      alarms=p;saveAll();renderAlarms();
+      showToast("Jadwal berhasil diimpor");
+    }
+  }catch(_){showToast("Format JSON tidak valid");}
+};
 
-renderDayPicker();renderAlarms();renderLogs();tick();
+renderDayPicker();
+renderAlarms();
+renderLogs();
+tick();
 </script>
 </body>
 </html>
